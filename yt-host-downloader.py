@@ -3,20 +3,10 @@ from pytube import Playlist, YouTube
 import time
 import os
 import re
-import base64
-import pandas as pd
 import tempfile
 
 def sanitize_filename(filename):
     return re.sub(r'[\\/*?:"<>|]', "", filename.replace(" ", "_"))
-
-def download_link(object_to_download, download_filename, download_link_text):
-    if isinstance(object_to_download, pd.DataFrame):
-        object_to_download = object_to_download.to_csv(index=False)
-
-    b64 = base64.b64encode(object_to_download.encode()).decode()
-
-    return f'<a href="data:file/txt;base64,{b64}" download="{download_filename}">{download_link_text}</a>'
 
 def download_video(URL):
     try:
@@ -33,8 +23,13 @@ def download_video(URL):
         video.streams.get_highest_resolution().download(filename=video_title, output_path=file_path)
         st.write('Hurray! Successfully Downloaded')
         
-        if os.path.isfile(file_path):
-            st.markdown(download_link(file_path, video_filename, 'Click here to download your video!'), unsafe_allow_html=True)
+        with open(file_path, "rb") as file:
+            btn = st.download_button(
+                label="Download Video",
+                data=file,
+                file_name=video_filename,
+                mime="video/mp4",
+            )
     except Exception as e:
         st.write("Error occurred while downloading the video:", str(e))
 
@@ -60,8 +55,13 @@ def download_playlist(playlist_url):
             downloaded_videos += 1
             st.write(f"Downloaded video {downloaded_videos}/{total_videos}")
 
-            if os.path.isfile(file_path):
-                st.markdown(download_link(file_path, video_filename, f'Click here to download video {downloaded_videos}!'), unsafe_allow_html=True)
+            with open(file_path, "rb") as file:
+                btn = st.download_button(
+                    label=f"Download Video {downloaded_videos}",
+                    data=file,
+                    file_name=video_filename,
+                    mime="video/mp4",
+                )
 
         end_time = time.time()
 
