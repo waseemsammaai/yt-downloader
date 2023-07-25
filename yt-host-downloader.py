@@ -3,7 +3,6 @@ from pytube import Playlist, YouTube
 import time
 import os
 import re
-import tempfile
 
 def sanitize_filename(filename):
     return re.sub(r'[\\/*?:"<>|]', "", filename.replace(" ", "_"))
@@ -14,22 +13,22 @@ def download_video(URL):
         video_title = sanitize_filename(video.title)
         video_filename = f"{video_title}.mp4"
 
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmpfile:
-            file_path = tmpfile.name
-        
         st.write(f"\nDownloading your File: {video_title}")
 
         st.write("Downloading video...")
-        video.streams.get_highest_resolution().download(filename=video_title, output_path=file_path)
+        video.streams.get_highest_resolution().download(filename=video_title)
         st.write('Hurray! Successfully Downloaded')
-        
-        with open(file_path, "rb") as file:
+
+        with open(video_filename, "rb") as file:
             btn = st.download_button(
                 label="Download Video",
                 data=file,
                 file_name=video_filename,
                 mime="video/mp4",
             )
+        
+        # Remove the video file after serving it to the user
+        os.remove(video_filename)
     except Exception as e:
         st.write("Error occurred while downloading the video:", str(e))
 
@@ -47,21 +46,21 @@ def download_playlist(playlist_url):
             video_title = sanitize_filename(video.title)
             video_filename = f"{video_title}.mp4"
 
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as tmpfile:
-                file_path = tmpfile.name
-
             st.write(f"Downloading video: {video_title}")
-            video.streams.get_highest_resolution().download(filename=video_title, output_path=file_path)
+            video.streams.get_highest_resolution().download(filename=video_title)
             downloaded_videos += 1
             st.write(f"Downloaded video {downloaded_videos}/{total_videos}")
 
-            with open(file_path, "rb") as file:
+            with open(video_filename, "rb") as file:
                 btn = st.download_button(
                     label=f"Download Video {downloaded_videos}",
                     data=file,
                     file_name=video_filename,
                     mime="video/mp4",
                 )
+
+            # Remove the video file after serving it to the user
+            os.remove(video_filename)
 
         end_time = time.time()
 
