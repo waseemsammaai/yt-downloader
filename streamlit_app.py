@@ -3,6 +3,7 @@ from pytube import Playlist, YouTube
 import time
 import os
 import re
+import webbrowser
 
 def sanitize_filename(filename):
     # Remove invalid characters and replace spaces with underscores
@@ -30,48 +31,18 @@ def download_video(URL, save_folder):
         st.write("Downloading video...")
         video.streams.get_highest_resolution().download(output_path=save_folder, filename=video_title)
         st.write('Hurray! Successfully Downloaded')
+
+        # Display the folder location where the video is saved
+        st.write(f"Video downloaded at: {save_folder}")
+
     except Exception as e:
         st.write("Error occurred while downloading the video:", str(e))
 
     return True
 
-
-def download_playlist(playlist_url, save_folder):
-    try:
-        playlist = Playlist(playlist_url)
-        st.write(f'Downloading your Playlist: {playlist.title}')
-
-        start_time = time.time()
-        total_videos = len(playlist.video_urls)
-        downloaded_videos = 0
-
-        for video_url in playlist.video_urls:
-            video = YouTube(video_url)
-            video_title = sanitize_filename(video.title)
-            video_filename = f"{video_title}.mp4"
-            file_path = os.path.join(save_folder, video_filename)
-
-            st.write(f"Checking if file {file_path} exists...")
-            if os.path.exists(file_path):
-                st.write(f"Video '{video_title}' already exists, skipping...")
-                downloaded_videos += 1
-                continue
-            else:
-                st.write("File does not exist. Proceeding with download.")
-
-            st.write(f"Downloading video: {video_title}")
-            video.streams.get_highest_resolution().download(output_path=save_folder, filename=video_title)
-            downloaded_videos += 1
-            st.write(f"Downloaded video {downloaded_videos}/{total_videos}")
-
-        end_time = time.time()
-
-        st.write(f'Hurray! Successfully Downloaded Playlist: {playlist.title}')
-        st.write(f'Total Time Taken: {end_time - start_time:.2f} seconds')
-    except Exception as e:
-        st.write("Error occurred while processing the playlist:", str(e))
-
-    return True
+def open_downloads_folder(save_folder):
+    # Open the folder where the videos are downloaded
+    webbrowser.open(save_folder)
 
 def main():
     st.title("YouTube Downloader")
@@ -83,12 +54,18 @@ def main():
         if st.button("Download Video"):
             if download_video(URL, save_folder):
                 st.write("Do you want to download another video?")
+                # Add option to open downloaded folder
+                if st.button("Open Downloaded Folder"):
+                    open_downloads_folder(save_folder)
     else:
         playlist_url = st.text_input("Enter the YouTube playlist URL")
         save_folder = st.text_input("Enter the folder path where you want to save the videos")
         if st.button("Download Playlist"):
             if download_playlist(playlist_url, save_folder):
                 st.write("Do you want to download another playlist?")
+                # Add option to open downloaded folder
+                if st.button("Open Downloaded Folder"):
+                    open_downloads_folder(save_folder)
 
 if __name__ == "__main__":
     main()
